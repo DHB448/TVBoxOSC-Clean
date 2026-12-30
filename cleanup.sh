@@ -4,15 +4,27 @@ set -euo pipefail
 
 cd TVBoxOSC
 
-echo "=== 1. Remove high-risk permissions ==="
-for perm in REQUEST_INSTALL_PACKAGES ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION \
-            SYSTEM_ALERT_WINDOW READ_PHONE_STATE RECORD_AUDIO \
-            RECEIVE_BOOT_COMPLETED; do
-    sed -i "/android.permission.${perm}/d" app/src/main/AndroidManifest.xml
+echo "=== 1. Remove high-risk permissions from ALL module manifests ==="
+for m in $(find . -name AndroidManifest.xml -not -path './build/*'); do
+    for perm in REQUEST_INSTALL_PACKAGES ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION \
+                SYSTEM_ALERT_WINDOW READ_PHONE_STATE RECORD_AUDIO \
+                RECEIVE_BOOT_COMPLETED MOUNT_UNMOUNT_FILESYSTEMS GET_TASKS; do
+        sed -i "/android.permission.${perm}/d" "$m"
+    done
 done
 
 echo "=== 2. Ensure no telemetry / update SDK dependencies ==="
 sed -i '/com.tencent.bugly/d; /umeng/d; /montain/d; /leanplum/d; /getui/d; /jpush/d' app/build.gradle
+
+echo "=== 2b. Remove built-in EPG / logo data and default external endpoints ==="
+printf '{"epgs": []}\n' > app/src/main/assets/epg_data.json
+sed -i 's#http://epg\.51zmt\.top:8000/api/diyp/?ch={name}\&date={date}#http://127.0.0.1/api/diyp/?ch={name}\&date={date}#g' \
+    app/src/main/java/com/github/tvbox/osc/ui/activity/LivePlayActivity.java
+sed -i 's#http://home\.jundie\.top:81/xwalk/maven2/#http://127.0.0.1/xwalk/maven2/#g' \
+    app/src/main/java/com/github/tvbox/osc/util/XWalkUtils.java
+echo "epg_data.json:" && cat app/src/main/assets/epg_data.json
+grep -n "DEFAULT_EPG_ADDRESS" app/src/main/java/com/github/tvbox/osc/ui/activity/LivePlayActivity.java
+grep -n "crosswalk-apks" app/src/main/java/com/github/tvbox/osc/util/XWalkUtils.java
 
 echo "=== 3. Patch Chaquopy Windows-only python path ==="
 if [ -f pyramid/build.gradle ]; then
