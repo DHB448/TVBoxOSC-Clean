@@ -1,0 +1,110 @@
+name: Build Clean TVBoxOSC
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 20 * * 0'   # 每周一 04:00 北京时间检查重建
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tvboxosc-clean-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+
+    env:
+      UPSTREAM_REPO: https://github.com/q215613905/TVBoxOS.git
+      UPSTREAM_COMMIT: 89ec1b7504426b3ff5e9d0996c3bbf50c9d2eff0
+
+    steps:
+      - name: Checkout build scripts
+        uses: actions/checkout@v4
+
+      - name: Clone upstream TVBoxOS source
+        run: |
+          git clone --depth 1 --filter=blob:none "$UPSTREAM_REPO" TVBoxOSC
+          cd TVBoxOSC
+          git fetch --depth 1 origin "$UPSTREAM_COMMIT"
+          git checkout "$UPSTREAM_COMMIT"
+          echo "Upstream commit: $(git rev-parse HEAD)"
+
+      - name: Setup Python 3.8 for pyramid module
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
+
+      - name: Setup Java 11
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '11'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Apply clean-up patches
+        run: bash cleanup.sh
+
+      - name: Add mirror repositories for legacy deps
+        working-directory: TVBoxOSC
+        run: |
+          if grep -q 'crosswalk' build.gradle; then
+            sed -i "/crosswalk/a\        maven { url 'https://j4uq.github.io/crosswalk/releases/crosswalk/android/maven2' }" build.gradle
+          else
+            sed -i "/jitpack.io/a\        maven { url 'https://j4uq.github.io/crosswalk/releases/crosswalk/android/maven2' }" build.gradle
+          fi
+
+      - name: Build release APK (universal 32/64-bit)
+        working-directory: TVBoxOSC
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleJavaRelease --build-cache --parallel --no-daemon --warning-mode all
+
+      - name: Prepare and verify APK
+        id: apk
+        run: |
+          mkdir -p out
+          APK=$(find TVBoxOSC/app/build/outputs/apk -name '*.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" "out/TVBoxOSC_Clean_$(date -u +%Y%m%d).apk"
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs "out/"*.apk
+          ls -lh out/
+          echo "path=$(echo out/"*.apk")" >> "$GITHUB_OUTPUT"
+
+      - name: Archive clean source (AGPLv3 compliance)
+        working-directory: TVBoxOSC
+        run: |
+          tar -cJf ../out/source-clean.tar.xz --exclude=.git --exclude=.github --exclude=build --exclude=.gradle *
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: TVBoxOSC-Clean
+          path: out/*
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: clean-${{ github.run_number }}
+          name: TVBoxOSC Clean #${{ github.run_number }}
+          body: |
+            Clean build of [q215613905/TVBoxOS](https://github.com/q215613905/TVBoxOS) @ `${{ env.UPSTREAM_COMMIT }}`.
+            - Removed high-risk permissions (REQUEST_INSTALL_PACKAGES, location, SYSTEM_ALERT_WINDOW, READ_PHONE_STATE, RECORD_AUDIO, RECEIVE_BOOT_COMPLETED)
+            - No Bugly / Umeng / update / telemetry SDKs in upstream source
+            - Signed with our own keystore (`CN=TVBoxOSC Clean`, v1+v2+v3)
+            - Source tarball attached per AGPLv3
+          files: out/*
