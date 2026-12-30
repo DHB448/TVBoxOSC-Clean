@@ -1,0 +1,5 @@
+<resources>
+    <color name="ysca_text_dark">#333333</color>
+    <color name="ysca_text_hint">#888888</color>
+    <color name="ysca_field_bg">#FAFAFA</color>
+</resources>

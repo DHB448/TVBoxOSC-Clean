@@ -77,3 +77,71 @@ cp "$OVERLAY/values/strings.xml" app/src/main/res/values/strings.xml
 cp "$OVERLAY/layout/activity_home.xml" app/src/main/res/layout/activity_home.xml
 grep -n "app_name" app/src/main/res/values/strings.xml
 
+echo "=== 7. Align YSCA TV 6.1.9 UI details ==="
+cp "$OVERLAY/layout/fragment_model.xml" app/src/main/res/layout/fragment_model.xml
+cp "$OVERLAY/layout/fragment_user.xml" app/src/main/res/layout/fragment_user.xml
+cp "$OVERLAY/layout/dialog_api.xml" app/src/main/res/layout/dialog_api.xml
+cp "$OVERLAY"/drawable/ysca_*.xml app/src/main/res/drawable/
+cp "$OVERLAY/values/colors_ysca.xml" app/src/main/res/values/colors_ysca.xml
+python3 - <<'PY'
+def patch(path, pairs, append_imports=()):
+    s = open(path, encoding="utf-8").read()
+    for imp in append_imports:
+        assert imp not in s, (path, imp)
+        s = s.replace("package com.github.tvbox.osc", "package com.github.tvbox.osc", 1)
+    if append_imports:
+        lines = s.splitlines(True)
+        idx = max(i for i, l in enumerate(lines) if l.startswith("import "))
+        lines[idx + 1:idx + 1] = [imp + "\n" for imp in append_imports]
+        s = "".join(lines)
+    for old, new in pairs:
+        assert old in s, (path, old[:100])
+        s = s.replace(old, new, 1)
+    open(path, "w", encoding="utf-8").write(s)
+    print("patched", path)
+
+patch("app/src/main/java/com/github/tvbox/osc/base/BaseActivity.java", [
+    ("getWindow().setBackgroundDrawableResource(R.drawable.app_bg);",
+     "getWindow().setBackgroundDrawableResource(android.R.color.black);"),
+])
+
+patch("app/src/main/java/com/github/tvbox/osc/ui/activity/HomeActivity.java", [
+    ('new SimpleDateFormat("yyyy/MM/dd  E  HH:mm", Locale.CHINA)',
+     'new SimpleDateFormat("yyyy年MM月dd日  E  HH:mm:ss", Locale.CHINA)'),
+    ('if (home != null && home.getName() != null && !home.getName().isEmpty()) tvName.setText(home.getName());',
+     'tvName.setText(R.string.app_name);'),
+    ('tvName.setText(home.getName());',
+     'tvName.setText(R.string.app_name);'),
+    ('tvDate.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_26));',
+     'tvDate.setTextSize(TypedValue.COMPLEX_UNIT_PX, getResources().getDimension(R.dimen.ts_24));'),
+])
+
+patch("app/src/main/java/com/github/tvbox/osc/ui/fragment/UserFragment.java", [
+    ("    private LinearLayout tvTransfer;",
+     "    private LinearLayout tvTransfer;\n    private LinearLayout tvAbout;\n    private LinearLayout tvExitApp;"),
+    ("        tvTransfer.setVisibility(ScreenUtils.isTv(mContext) ? View.VISIBLE : View.GONE);",
+     "        tvTransfer.setVisibility(View.GONE);\n"
+     "        tvAbout = findViewById(R.id.tvAbout);\n"
+     "        tvExitApp = findViewById(R.id.tvExitApp);\n"
+     "        tvAbout.setOnClickListener(this);\n"
+     "        tvExitApp.setOnClickListener(this);\n"
+     "        tvAbout.setOnFocusChangeListener(focusChangeListener);\n"
+     "        tvExitApp.setOnFocusChangeListener(focusChangeListener);"),
+    ("        if (v.getId() == R.id.tvLive) {",
+     "        if (v.getId() == R.id.tvAbout) {\n"
+     "            new AboutDialog(mContext).show();\n"
+     "            return;\n"
+     "        } else if (v.getId() == R.id.tvExitApp) {\n"
+     "            AppManager.getInstance().finishAllActivity();\n"
+     "            ControlManager.get().stopServer();\n"
+     "            android.os.Process.killProcess(android.os.Process.myPid());\n"
+     "            System.exit(0);\n"
+     "            return;\n"
+     "        } else if (v.getId() == R.id.tvLive) {"),
+], append_imports=(
+    "import com.github.tvbox.osc.server.ControlManager;",
+    "import com.github.tvbox.osc.ui.dialog.AboutDialog;",
+    "import com.github.tvbox.osc.util.AppManager;",
+))
+PY
+

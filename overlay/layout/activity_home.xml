@@ -49,8 +49,8 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:textAlignment="gravity"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/ts_28" />
+                android:textColor="@color/color_FF5F00"
+                android:textSize="@dimen/ts_24" />
         </FrameLayout>
     </LinearLayout>
 

@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- YSCA TV 6.1.9 style white vertical API dialog; all upstream IDs preserved -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/ysca_dialog_white"
+        android:orientation="vertical"
+        android:padding="@dimen/vs_30">
+
+        <ImageView
+            android:id="@+id/ivQRCode"
+            android:layout_width="@dimen/vs_300"
+            android:layout_height="@dimen/vs_300"
+            android:layout_gravity="center_horizontal"
+            android:focusable="false" />
+
+        <TextView
+            android:id="@+id/tvAddress"
+            android:layout_width="@dimen/vs_600"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_20"
+            android:lineSpacingMultiplier="1.5"
+            android:textColor="@color/ysca_text_dark"
+            android:textSize="@dimen/ts_24"
+            tools:text="1111111111111111111111111111111111111111111111111111" />
+
+        <LinearLayout
+            android:layout_width="@dimen/vs_600"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_10"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/apiHistory"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="@dimen/vs_5"
+                android:layout_weight="1"
+                android:background="@drawable/ysca_btn_white"
+                android:focusable="true"
+                android:gravity="center"
+                android:padding="@dimen/vs_10"
+                android:text="配置历史"
+                android:textColor="@color/ysca_text_dark"
+                android:textSize="@dimen/ts_22" />
+
+            <TextView
+                android:id="@+id/storagePermission"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/vs_5"
+                android:layout_weight="1"
+                android:background="@drawable/ysca_btn_white"
+                android:focusable="true"
+                android:gravity="center"
+                android:padding="@dimen/vs_10"
+                android:text="存储权限"
+                android:textColor="@color/ysca_text_dark"
+                android:textSize="@dimen/ts_22" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="@dimen/vs_600"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_10"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="点播"
+                android:textColor="@color/ysca_text_dark"
+                android:textSize="@dimen/ts_24" />
+
+            <EditText
+                android:id="@+id/input"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/ysca_btn_white"
+                android:hint="请输入配置地址"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:maxLines="1"
+                android:padding="@dimen/vs_10"
+                android:textColor="@color/ysca_text_dark"
+                android:textColorHint="@color/ysca_text_hint"
+                android:textSize="@dimen/ts_22" />
+
+            <TextView
+                android:id="@+id/inputSubmit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/vs_10"
+                android:background="@drawable/ysca_btn_white"
+                android:focusable="true"
+                android:gravity="center"
+                android:padding="@dimen/vs_10"
+                android:text="选择"
+                android:textColor="@color/ysca_text_dark"
+                android:textSize="@dimen/ts_22" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="@dimen/vs_600"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_10"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="直播"
+                android:textColor="@color/ysca_text_dark"
+                android:textSize="@dimen/ts_24" />
+
+            <EditText
+                android:id="@+id/inputLive"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/vs_10"
+                android:layout_weight="1"
+                android:background="@drawable/ysca_btn_white"
+                android:hint="请输入直播地址"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:maxLines="1"
+                android:padding="@dimen/vs_10"
+                android:textColor="@color/ysca_text_dark"
+                android:textColorHint="@color/ysca_text_hint"
+                android:textSize="@dimen/ts_22" />
+
+            <TextView
+                android:id="@+id/inputSubmitLive"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/vs_10"
+                android:background="@drawable/ysca_btn_white"
+                android:focusable="true"
+                android:gravity="center"
+                android:padding="@dimen/vs_10"
+                android:text="选择"
+                android:textColor="@color/ysca_text_dark"
+                android:textSize="@dimen/ts_22" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/inputConfirm"
+            android:layout_width="@dimen/vs_600"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/vs_10"
+            android:background="@drawable/ysca_btn_white"
+            android:focusable="true"
+            android:gravity="center"
+            android:padding="@dimen/vs_10"
+            android:text="确定"
+            android:textColor="@color/ysca_text_dark"
+            android:textSize="@dimen/ts_24" />
+    </LinearLayout>
+</FrameLayout>
