@@ -13,8 +13,18 @@
 - 自动触发：每周一 04:00（北京时间）检查一次。
 - 构建产物为 `java` flavor（同时含 armeabi-v7a 与 arm64-v8a）。
 
+## 影视仓 6.1.9 外观定制
+`overlay/` 提供按影视仓 6.1.9（yscatv.apk）复刻的外观资源，由 `cleanup.sh` 在编译前套用：
+- 应用名与首页标题：`影视仓`
+- 应用图标：影视仓橙红渐变图标（全密度）
+- 首页布局：顶部标题 + 日期栏、横向频道导航 + 内容 ViewPager（对应开源版 `NoScrollViewPager`）
+- 8 个界面 PNG：返回、空状态、占位图、加载、播放、上一个及滚动指示
+
+功能与代码仍来自开源 TVBoxOS，不含影视仓闭源魔改独有类（如 `TvViewPager`、`BasePopup` 弹窗框架、私有自动换解析/登录/网盘等模块），也没有任何外联升级、弹窗广告和统计上报。
+
 ## 使用
 首次安装请卸载其他签名不同的 TVBox/影视仓；进入「设置 → 配置接口」填入自己的订阅地址即可。
+EPG 可订阅本项目配套的 `https://raw.githubusercontent.com/DHB448/EPG2/main/epg/epg_cn.xml.gz`。
 
 ## Credits
 - [q215613905/TVBoxOS](https://github.com/q215613905/TVBoxOS)（基于 CatVodTVOfficial/TVBoxOSC）

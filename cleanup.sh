@@ -65,3 +65,15 @@ PY
 echo "=== 5. Build metadata ==="
 grep -n "applicationId\|signingConfig\|clean_osc" app/build.gradle | head -20
 grep -n "uses-permission" app/src/main/AndroidManifest.xml
+
+echo "=== 6. Apply YSCA TV (影视仓 6.1.9) UI overlay ==="
+OVERLAY="${GITHUB_WORKSPACE}/overlay"
+test -f "$OVERLAY/app_icon.png"
+for d in hdpi xhdpi xxhdpi xxxhdpi; do
+    cp "$OVERLAY/app_icon.png" "app/src/main/res/drawable-$d/app_icon.png"
+done
+cp "$OVERLAY"/drawable/*.png app/src/main/res/drawable/
+cp "$OVERLAY/values/strings.xml" app/src/main/res/values/strings.xml
+cp "$OVERLAY/layout/activity_home.xml" app/src/main/res/layout/activity_home.xml
+grep -n "app_name" app/src/main/res/values/strings.xml
+
