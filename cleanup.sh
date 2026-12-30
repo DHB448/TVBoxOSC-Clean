@@ -45,7 +45,7 @@ s = s.replace("    defaultConfig {", block + "    defaultConfig {", 1)
 import re
 m = re.search(r"(\s*release\s*\{)([^}]*)(\})", s)
 assert m, "release block not found"
-s = s[:m.start()] + m.group(1) + m.group(2) + "\n            signingConfig signingConfigs.clean\n        " + s[m.end():]
+s = s[:m.start()] + m.group(1) + m.group(2) + "\n            signingConfig signingConfigs.clean\n        }" + s[m.end():]
 open(p, "w", encoding="utf-8").write(s)
 print("signingConfig injected")
 PY
