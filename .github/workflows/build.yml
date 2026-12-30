@@ -45,8 +45,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install lxml ujson pyquery requests jsonpath cachetools pycryptodome beautifulsoup4
 
-      - name: Setup Android SDK (runner default JDK 17 for sdkmanager)
-        uses: android-actions/setup-android@v3
+      - name: Use runner preinstalled Android SDK
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}" >> "$GITHUB_ENV"
+          ls -l "${ANDROID_HOME:-/usr/local/lib/android/sdk}/platforms" | tail -5
 
       - name: Setup Java 11 for Gradle 7.5 / AGP 7.2
         uses: actions/setup-java@v4
